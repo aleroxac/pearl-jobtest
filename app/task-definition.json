@@ -1,0 +1,64 @@
+{
+    "family": "drafty-bird-task",
+    "networkMode": "awsvpc",
+    "requiresCompatibilities": [
+        "FARGATE"
+    ],
+    "cpu": "256",
+    "memory": "512",
+    "executionRoleArn": "arn:aws:iam::123456789012:role/ecsTaskExecutionRole",
+    "taskRoleArn": "arn:aws:iam::123456789012:role/drafty-bird-task-role",
+    "containerDefinitions": [
+        {
+            "name": "drafty-bird",
+            "image": "PLACEHOLDER_IMAGE",
+            "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "healthCheck": {
+                "command": [
+                    "CMD-SHELL",
+                    "curl -f http://localhost:8080/healthz || exit 1"
+                ],
+                "interval": 30,
+                "timeout": 5,
+                "retries": 3,
+                "startPeriod": 10
+            },
+            "environment": [
+                {
+                    "name": "ENV",
+                    "value": "production"
+                },
+                {
+                    "name": "PORT",
+                    "value": "8080"
+                },
+                {
+                    "name": "SCORE_DB_PATH",
+                    "value": "/tmp/db.sqlite"
+                },
+                {
+                    "name": "WEB_DIST_DIR",
+                    "value": "/tmp/public"
+                },
+                {
+                    "name": "CHAOS_ENABLED",
+                    "value": "false"
+                }
+            ],
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/ecs/drafty-bird-production",
+                    "awslogs-region": "us-east-1",
+                    "awslogs-stream-prefix": "ecs"
+                }
+            }
+        }
+    ]
+}
